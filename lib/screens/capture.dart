@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'dart:typed_data';
+import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -29,7 +31,20 @@ Future<void> startCapture(BuildContext context) async {
   );
   if (source == null || !context.mounted) return;
   Uint8List? bytes;
-  if (source != 'sample') {
+  if (source == 'camera') {
+    // Document scanner: finds the slip's edges, crops and straightens it
+    // (Google ML Kit on Android, Apple VisionKit on iPhone).
+    try {
+      final pages = await CunningDocumentScanner.getPictures(
+          noOfPages: 1, scannerSource: ScannerSource.camera);
+      if (pages == null || pages.isEmpty) return; // user cancelled
+      bytes = await File(pages.first).readAsBytes();
+    } catch (_) {
+      // Scanner unavailable (e.g. no Google Play services): use the plain camera.
+      bytes = null;
+    }
+  }
+  if (source != 'sample' && bytes == null) {
     final f = await ImagePicker().pickImage(
         source: source == 'camera' ? ImageSource.camera : ImageSource.gallery, imageQuality: 80, maxWidth: 2000);
     if (f == null) return;

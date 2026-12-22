@@ -71,8 +71,12 @@ class MockRepository implements Repository {
 
   @override
   Future<List<BillLine>> readParchi(Uint8List? image) async {
-    // Real photo + test key → read it with Sarvam; sample parchi → demo lines.
-    if (image != null && SarvamReader.enabled) {
+    // Real photo → read it with Sarvam and match it against _items. Without a
+    // key, fail loudly: demo lines here would look like a real match.
+    if (image != null) {
+      if (!SarvamReader.enabled) {
+        throw Exception('SARVAM_API_KEY missing: build with --dart-define-from-file=secrets.json');
+      }
       return SarvamReader.read(image, _items);
     }
     await Future.delayed(const Duration(seconds: 2));

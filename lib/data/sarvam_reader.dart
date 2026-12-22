@@ -71,7 +71,7 @@ Reply with JSON only: {"lines":[{"raw":"...","code":"...","qty":1,"sure":true}]}
           return BillLine(
             rawText: l['raw']?.toString() ?? '',
             item: item,
-            qty: (l['qty'] as num?)?.toDouble() ?? 1,
+            qty: double.tryParse('${l['qty']}') ?? 1, // model may send 6 or "6"
             rate: item?.rate ?? 0,
             // yellow if the model is unsure OR nothing matched
             doubtful: l['sure'] != true || item == null,

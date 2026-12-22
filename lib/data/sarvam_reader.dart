@@ -81,7 +81,9 @@ $items
 Match each written line to the item it most likely means, even when it is written
 in another language, a local word, or misspelt. Use the "other names" to help.
 
-For every line written on the slip, return:
+Skip lines that are not items: customer name, date, phone number, totals or signatures.
+
+For every item line written on the slip, return:
 - "raw": the line exactly as written (transliterate to Latin letters if needed)
 - "code": the matching item code from the list, or null if nothing matches
 - "qty": the quantity as a number (1 if not written)

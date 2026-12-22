@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'data/parchi_ai.dart';
 import 'data/repository.dart';
 import 'l10n.dart';
 import 'models.dart';
@@ -24,6 +25,8 @@ class AppState extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     lang = p.getString('lang') ?? 'hl';
     langChosen = p.containsKey('lang');
+    final ai = ParchiEngine.values.where((e) => e.name == p.getString('parchiAi')).firstOrNull;
+    if (ai != null && ParchiAi.isAvailable(ai)) ParchiAi.engine = ai;
     final name = p.getString('shopName');
     if (name != null) {
       shop = Shop(
@@ -42,6 +45,12 @@ class AppState extends ChangeNotifier {
     items = await repo.items();
     customers = await repo.customers();
     bills = await repo.bills();
+    notifyListeners();
+  }
+
+  Future<void> setParchiAi(ParchiEngine e) async {
+    ParchiAi.engine = e;
+    (await SharedPreferences.getInstance()).setString('parchiAi', e.name);
     notifyListeners();
   }
 

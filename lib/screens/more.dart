@@ -2,9 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
+import '../data/parchi_ai.dart';
 import '../l10n.dart';
 import '../theme.dart';
 import 'onboarding.dart';
+
+/// Choose which AI reads parchi photos (only those whose test key is in the build).
+void _pickAi(BuildContext context, AppState s) {
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final e in ParchiEngine.values)
+          ListTile(
+            enabled: ParchiAi.isAvailable(e),
+            leading: Icon(ParchiAi.engine == e ? Icons.radio_button_checked : Icons.radio_button_off,
+                color: Brand.ink),
+            title: Text(ParchiAi.label(e)),
+            subtitle: ParchiAi.isAvailable(e) ? null : const Text('Is build mein key nahi hai'),
+            onTap: () {
+              s.setParchiAi(e);
+              Navigator.pop(ctx);
+            },
+          ),
+        const SizedBox(height: 8),
+      ]),
+    ),
+  );
+}
 
 class MoreTab extends StatelessWidget {
   const MoreTab({super.key});
@@ -44,6 +70,8 @@ class MoreTab extends StatelessWidget {
       _Group(children: [
         _Tile(Icons.translate, '${s.t('language')} · ${languages.firstWhere((l) => l.code == s.lang).native}',
             () => go(const LanguageScreen(fromSettings: true))),
+        _Tile(Icons.auto_awesome, 'Parchi padhne wala AI · ${ParchiAi.label(ParchiAi.engine)}',
+            () => _pickAi(context, s)),
         _Tile(Icons.print_outlined, s.t('printer'), () => ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Bluetooth thermal printer — "Print" se system printer chalta hai')))),
         _Tile(Icons.support_agent, 'Madad / Demo book karein', () => ScaffoldMessenger.of(context).showSnackBar(

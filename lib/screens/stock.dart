@@ -17,7 +17,8 @@ class _StockTabState extends State<StockTab> {
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
     final list = s.items
-        .where((i) => q.isEmpty || '${i.name} ${i.code} ${i.brand}'.toLowerCase().contains(q))
+        // search also finds items by their names in other languages
+        .where((i) => q.isEmpty || '${i.name} ${i.code} ${i.brand} ${i.aliases.join(' ')}'.toLowerCase().contains(q))
         .toList()
       ..sort((a, b) => (b.isLow ? 1 : 0).compareTo(a.isLow ? 1 : 0));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 100), children: [

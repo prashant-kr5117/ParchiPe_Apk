@@ -4,7 +4,14 @@ class Item {
   final double gstPct;
   int stock;
   final int minStock, moq;
+  final String category;
+
+  /// Other names for this item in every app language (Hinglish, Hindi,
+  /// Marathi, Gujarati, Tamil, Kannada, Telugu, Bengali, English variants).
+  final List<String> aliases;
   Item({
+    this.category = '',
+    this.aliases = const [],
     required this.id,
     required this.code,
     required this.name,
@@ -18,6 +25,50 @@ class Item {
     this.supplier = '',
   });
   bool get isLow => stock <= minStock;
+
+  factory Item.fromJson(String id, Map<String, dynamic> j) => Item(
+        id: id,
+        code: j['code'],
+        name: j['name'],
+        brand: j['brand'] ?? '',
+        category: j['category'] ?? '',
+        unit: j['unit'] ?? 'pc',
+        rate: (j['rate'] as num).toDouble(),
+        gstPct: (j['gst'] as num?)?.toDouble() ?? 18,
+        stock: (j['stock'] as num?)?.toInt() ?? 0,
+        minStock: (j['minStock'] as num?)?.toInt() ?? 0,
+        moq: (j['moq'] as num?)?.toInt() ?? 1,
+        supplier: j['supplier'] ?? '',
+        aliases: [
+          for (final list in ((j['names'] as Map?) ?? {}).values)
+            for (final n in list as List) n.toString()
+        ],
+      );
+
+  /// How well some written text matches this item: 0 = no match, higher = better.
+  /// Works for any script: compares the item's name, code and every alias.
+  int matchScore(String text) {
+    final t = _norm(text);
+    if (t.isEmpty) return 0;
+    var best = 0;
+    for (final n in [name, code, '$brand $name', ...aliases]) {
+      final a = _norm(n);
+      if (a.length < 2) continue;
+      if (t == a) return 100;
+      if (t.contains(a)) {
+        best = best < 50 + a.length ? 50 + a.length : best;
+      } else if (a.contains(t) && t.length >= 3) {
+        best = best < 40 ? 40 : best;
+      }
+    }
+    return best;
+  }
+
+  static String _norm(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N} ]', unicode: true), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   /// Suggested reorder qty: enough to get above min, rounded up to MOQ.
   int get suggestedOrder {

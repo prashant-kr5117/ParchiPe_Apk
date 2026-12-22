@@ -120,6 +120,9 @@ class MockRepository implements Repository {
       Future.delayed(const Duration(milliseconds: 500));
 
   @override
+  Future<void> updateCustomer(Customer c) async {} // objects are edited in place
+
+  @override
   Future<void> applyStockCount(List<CountRow> rows) async {
     for (final r in rows) {
       r.item.stock = r.counted;

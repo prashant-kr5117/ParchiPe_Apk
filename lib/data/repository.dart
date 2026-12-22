@@ -2,8 +2,9 @@ import 'dart:typed_data';
 import '../models.dart';
 
 /// Everything the app needs from the ParchiPe backend.
-/// Today [MockRepository] implements it with sample data; later an
-/// ApiRepository will call app.parchipe.in with the same methods.
+/// Today [SqliteRepository] implements it with a database on the phone
+/// (filled with sample data on first start); later an ApiRepository will
+/// call app.parchipe.in with the same methods.
 abstract class Repository {
   Future<void> sendOtp(String phone);
   Future<bool> verifyOtp(String phone, String otp);
@@ -18,5 +19,8 @@ abstract class Repository {
 
   Future<Bill> saveBill(Bill bill);
   Future<void> sendReminder(Customer c, {bool call = false});
+
+  /// Save changes to a customer, e.g. udhaar marked as paid.
+  Future<void> updateCustomer(Customer c);
   Future<void> applyStockCount(List<CountRow> rows);
 }

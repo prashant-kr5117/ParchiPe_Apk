@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'app_state.dart';
-import 'data/mock_repository.dart';
+import 'data/sqlite_repository.dart';
 import 'screens/onboarding.dart';
 import 'screens/shell.dart';
 import 'theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Swap MockRepository for ApiRepository once the backend is connected.
-  final state = AppState(MockRepository());
+  // Data is saved in SQLite on the phone. Swap for ApiRepository once the
+  // backend is connected.
+  final state = AppState(SqliteRepository());
   await state.load();
   runApp(ChangeNotifierProvider.value(value: state, child: const ParchiPeApp()));
 }

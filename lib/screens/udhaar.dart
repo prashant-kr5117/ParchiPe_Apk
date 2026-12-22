@@ -152,12 +152,14 @@ class _CustomerScreenState extends State<CustomerScreen> {
             SizedBox(
               width: double.infinity,
               child: TextButton.icon(
-                onPressed: () {
+                onPressed: () async {
                   setState(() {
                     c.due = 0;
                     c.dueSince = null;
                   });
-                  s.refresh();
+                  await s.repo.updateCustomer(c);
+                  await s.refresh();
+                  if (!context.mounted) return;
                   Navigator.pop(context);
                 },
                 icon: const Icon(Icons.check_circle_outline, color: Brand.green),
